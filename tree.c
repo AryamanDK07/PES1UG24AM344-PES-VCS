@@ -157,3 +157,22 @@ static int build_tree_level(IndexEntry *entries, int count, int depth, ObjectID 
             te->hash = entry->hash;
             i++;
         } else {
+            int dir_len = slash - name_start;
+            
+            int j = i;
+            while (j < count) {
+                const char *j_name = entries[j].path;
+                for (d = 0; d < depth; d++) {
+                    j_name = strchr(j_name, '/');
+                    if (j_name) j_name++;
+                }
+                if (!j_name || strncmp(j_name, name_start, dir_len) != 0 || j_name[dir_len] != '/') {
+                    break;
+                }
+                j++;
+            }
+            
+            ObjectID subdir_hash;
+            if (build_tree_level(&entries[i], j - i, depth + 1, &subdir_hash) != 0) {
+                return -1;
+            }
