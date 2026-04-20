@@ -176,3 +176,22 @@ static int build_tree_level(IndexEntry *entries, int count, int depth, ObjectID 
             if (build_tree_level(&entries[i], j - i, depth + 1, &subdir_hash) != 0) {
                 return -1;
             }
+            
+            TreeEntry *te = &tree.entries[tree.count++];
+            te->mode = 0040000;
+            strncpy(te->name, name_start, dir_len);
+            te->name[dir_len] = '\0';
+            te->hash = subdir_hash;
+            
+            i = j;
+        }
+    }
+    
+    void *data;
+    size_t len;
+    if (tree_serialize(&tree, &data, &len) != 0) return -1;
+    
+    int res = object_write(OBJ_TREE, data, len, id_out);
+    free(data);
+    return res;
+}
