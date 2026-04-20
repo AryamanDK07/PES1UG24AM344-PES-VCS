@@ -189,3 +189,12 @@ int head_update(const ObjectID *new_commit) {
 //   - pes_author        : retrieves the author name string (from pes.h)
 //   - time(NULL)        : gets the current unix timestamp
 //   - commit_serialize  : converts the filled Commit struct to a text buffer
+//   - object_write      : saves the serialized text as OBJ_COMMIT
+//   - head_update       : moves the branch pointer to your new commit
+//
+// Returns 0 on success, -1 on error.
+int commit_create(const char *message, ObjectID *commit_id_out) {
+    Commit c;
+    memset(&c, 0, sizeof(Commit));
+    
+    if (tree_from_index(&c.tree) != 0) return -1;
