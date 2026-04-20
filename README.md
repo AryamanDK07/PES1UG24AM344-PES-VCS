@@ -544,3 +544,21 @@ The following questions cover filesystem concepts beyond the implementation scop
 ### Garbage Collection and Space Reclamation
 
 **Q6.1:** Over time, the object store accumulates unreachable objects — blobs, trees, or commits that no branch points to (directly or transitively). Describe an algorithm to find and delete these objects. What data structure would you use to track "reachable" hashes efficiently? For a repository with 100,000 commits and 50 branches, estimate how many objects you'd need to visit.
+
+**Answer 6.1:** We can leverage a standard mark-and-sweep algorithm utilizing graph traversal methods (like BFS or DFS). The source roots for this marking phase are all the references in `.pes/refs/heads/` as well as `.pes/HEAD`. From these pointers, we'd recursively descend parsing each commit, then to their trees, sub-trees, and blobs, marking each parsed 32-byte object hash in an efficient set structure, like a Bloom Filter or Hash Set, as "reachable". After fully enumerating the reachability graph, a background sweep parses the physical `/objects` folder layout. For any filename that isn't logged in our Hash Set, we execute deletion on those redundant orphaned files. For a repo mapping 100,000 commits across 50 branches (assuming they are largely linear or share parent trees), we'd visit precisely 100,000 commits plus the objects of each tree tied to them (optimizing by simply halting traversal paths early when encountering an already-marked hash token). Visiting objects will range around hundreds of thousands depending upon unique deltas.
+
+**Q6.2:** Why is it dangerous to run garbage collection concurrently with a commit operation? Describe a race condition where GC could delete an object that a concurrent commit is about to reference. How does Git's real GC avoid this?
+
+**Answer 6.2:** Concurrent GC runs risk race conditions specifically around ephemeral, transient states when creating blobs and tree structures. A race condition may occur when executing `pes add`. A blob is successfully written to storage without staging ties yet written out. A concurrent GC sweep scans for roots sequentially to mark paths, mapping and resolving tree hierarchies. However, since the newly serialized blob is not effectively tethered to any commit reference nor index yet (or was written mid-sweep), GC will mark it as unreachable and summarily delete it in the sweep phase right before the target invokes `pes commit` referencing that specific SHA. Git's real garbage collection explicitly counters this by implementing an age heuristic check: it will inherently ignore executing sweep deletion on objects whose file modification time is younger than a certain limit threshold (typically 2 weeks).
+
+---
+
+## Submission Checklist
+
+### Screenshots Required
+
+| Phase | ID  | What to Capture                                                 |
+| ----- | --- | --------------------------------------------------------------- |
+| 1     | 1A  | `./test_objects` output showing all tests passing               |
+| 1     | 1B  | `find .pes/objects -type f` showing sharded directory structure |
+| 2     | 2A  | `./test_tree` output showing all tests passing                  |
