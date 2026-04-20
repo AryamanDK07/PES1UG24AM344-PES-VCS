@@ -97,3 +97,39 @@ int object_write(ObjectType type, const void *data, size_t len, ObjectID *id_out
     char header[64];
     const char *type_str = "";
     if (type == OBJ_BLOB) type_str = "blob";
+    else if (type == OBJ_TREE) type_str = "tree";
+    else if (type == OBJ_COMMIT) type_str = "commit";
+    
+    int header_len = snprintf(header, sizeof(header), "%s %zu", type_str, len);
+    
+    size_t full_len = header_len + 1 + len;
+    void *full_data = malloc(full_len);
+    if (!full_data) return -1;
+    
+    memcpy(full_data, header, header_len);
+    ((char *)full_data)[header_len] = '\0';
+    memcpy((char *)full_data + header_len + 1, data, len);
+    
+    compute_hash(full_data, full_len, id_out);
+    
+    if (object_exists(id_out)) {
+        free(full_data);
+        return 0; // Deduplication
+    }
+    
+    char path[512];
+    object_path(id_out, path, sizeof(path));
+    
+    char shard_dir[512];
+    char *slash = strrchr(path, '/');
+    if (slash) {
+        snprintf(shard_dir, sizeof(shard_dir), "%.*s", (int)(slash - path), path);
+        mkdir(shard_dir, 0755); // ignoring error on purpose
+    }
+    
+    char tmp_path[512];
+    snprintf(tmp_path, sizeof(tmp_path), "%s.tmp", path);
+    int fd = open(tmp_path, O_CREAT | O_WRONLY | O_TRUNC, 0644);
+    if (fd < 0) {
+        free(full_data);
+        return -1;
