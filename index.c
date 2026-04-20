@@ -230,3 +230,27 @@ int index_add(Index *index, const char *path) {
     }
     fclose(f);
     
+    ObjectID hash;
+    if (object_write(OBJ_BLOB, data, size, &hash) != 0) {
+        free(data); return -1;
+    }
+    free(data);
+    
+    IndexEntry *e = index_find(index, path);
+    if (!e) {
+        if (index->count >= MAX_INDEX_ENTRIES) return -1;
+        e = &index->entries[index->count++];
+        strncpy(e->path, path, sizeof(e->path) - 1);
+        e->path[sizeof(e->path) - 1] = '\0';
+    }
+    
+    e->mode = 0100644;
+    if (S_ISDIR(st.st_mode)) e->mode = 0040000;
+    else if (st.st_mode & S_IXUSR) e->mode = 0100755;
+    
+    e->hash = hash;
+    e->mtime_sec = st.st_mtime;
+    e->size = size;
+    
+    return index_save(index);
+}
