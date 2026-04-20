@@ -138,3 +138,22 @@ static int build_tree_level(IndexEntry *entries, int count, int depth, ObjectID 
     tree.count = 0;
     
     int i = 0;
+    while (i < count) {
+        IndexEntry *entry = &entries[i];
+        
+        const char *name_start = entry->path;
+        int d = 0;
+        for (d = 0; d < depth; d++) {
+            name_start = strchr(name_start, '/');
+            if (name_start) name_start++;
+        }
+        
+        const char *slash = strchr(name_start, '/');
+        
+        if (!slash) {
+            TreeEntry *te = &tree.entries[tree.count++];
+            te->mode = entry->mode;
+            strcpy(te->name, name_start);
+            te->hash = entry->hash;
+            i++;
+        } else {
