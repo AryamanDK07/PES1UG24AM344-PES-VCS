@@ -596,3 +596,17 @@ The following questions cover filesystem concepts beyond the implementation scop
 * Ensure your github repository is made `public`
 
 **2. Lab Report**
+* Your report, containing all required **screenshots** and answers to the **analysis questions**, must be placed at the **root** of your repository directory.
+* The report must be submitted as either a PDF (`report.pdf`) or a Markdown file (`README.md`).
+
+**3. Commit History (Graded Requirement)**
+* **Minimum Requirement:** You must have a minimum of **5 commits per phase** with appropriate commit messages. Submitting fewer than 5 commits for any given phase will result in a deduction of marks.
+* **Best Practices:** We highly prefer more than 5 detailed commits per phase. Granular commits that clearly show the delta in code block changes allow us to verify your step-by-step understanding of the concepts and prevent penalties <3
+
+---
+
+## Further Reading
+
+- **Git Internals** (Pro Git book): https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain
+- **Git from the inside out**: https://codewords.recurse.com/issues/two/git-from-the-inside-out
+- **The Git Parable**: https://tom.preston-werner.com/2009/05/19/the-git-parable.html
