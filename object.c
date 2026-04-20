@@ -133,3 +133,39 @@ int object_write(ObjectType type, const void *data, size_t len, ObjectID *id_out
     if (fd < 0) {
         free(full_data);
         return -1;
+    }
+    
+    if (write(fd, full_data, full_len) != (ssize_t)full_len) {
+        close(fd);
+        free(full_data);
+        return -1;
+    }
+    fsync(fd);
+    close(fd);
+    free(full_data);
+    
+    if (rename(tmp_path, path) < 0) return -1;
+    
+    if (slash) {
+        int dir_fd = open(shard_dir, O_RDONLY);
+        if (dir_fd >= 0) {
+            fsync(dir_fd);
+            close(dir_fd);
+        }
+    }
+    
+    return 0;
+}
+
+// Read an object from the store.
+//
+// Steps:
+//   1. Build the file path from the hash using object_path()
+//   2. Open and read the entire file
+//   3. Parse the header to extract the type string and size
+//   4. Verify integrity: recompute the SHA-256 of the file contents
+//      and compare to the expected hash (from *id). Return -1 if mismatch.
+//   5. Set *type_out to the parsed ObjectType
+//   6. Allocate a buffer, copy the data portion (after the \0), set *data_out and *len_out
+//
+// HINTS - Useful syscalls and functions for this phase:
