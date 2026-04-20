@@ -152,3 +152,29 @@ int index_load(Index *index) {
         char hex[HASH_HEX_SIZE + 1];
         
         unsigned int mode;
+        unsigned long long mtime;
+        unsigned int size;
+        
+        if (sscanf(line, "%o %64s %llu %u %[^\n]", 
+                   &mode, hex, &mtime, &size, e->path) == 5) {
+            e->mode = mode;
+            e->mtime_sec = mtime;
+            e->size = size;
+            hex_to_hash(hex, &e->hash);
+            index->count++;
+        }
+    }
+    fclose(f);
+    return 0;
+}
+
+// Save the index to .pes/index atomically.
+//
+// HINTS - Useful functions and syscalls:
+//   - qsort                            : sorting the entries array by path
+//   - fopen (with "w"), fprintf        : writing to the temporary file
+//   - hash_to_hex                      : converting ObjectID for text output
+//   - fflush, fileno, fsync, fclose    : flushing userspace buffers and syncing to disk
+//   - rename                           : atomically moving the temp file over the old index
+//
+// Returns 0 on success, -1 on error.
