@@ -205,3 +205,33 @@ int object_read(const ObjectID *id, ObjectType *type_out, void **data_out, size_
     fclose(f);
     
     ObjectID computed_id;
+    compute_hash(full_data, file_size, &computed_id);
+    if (memcmp(id->hash, computed_id.hash, HASH_SIZE) != 0) {
+        free(full_data);
+        return -1;
+    }
+    
+    char *null_byte = memchr(full_data, '\0', file_size);
+    if (!null_byte) {
+        free(full_data);
+        return -1;
+    }
+    
+    if (strncmp((char *)full_data, "blob", 4) == 0) *type_out = OBJ_BLOB;
+    else if (strncmp((char *)full_data, "tree", 4) == 0) *type_out = OBJ_TREE;
+    else if (strncmp((char *)full_data, "commit", 6) == 0) *type_out = OBJ_COMMIT;
+    else { free(full_data); return -1; }
+    
+    size_t header_len = null_byte - (char *)full_data + 1;
+    *len_out = file_size - header_len;
+    
+    *data_out = malloc(*len_out);
+    if (!*data_out) {
+        free(full_data);
+        return -1;
+    }
+    memcpy(*data_out, null_byte + 1, *len_out);
+    free(full_data);
+    
+    return 0;
+}
