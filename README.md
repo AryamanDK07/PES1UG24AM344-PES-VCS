@@ -562,3 +562,19 @@ The following questions cover filesystem concepts beyond the implementation scop
 | 1     | 1A  | `./test_objects` output showing all tests passing               |
 | 1     | 1B  | `find .pes/objects -type f` showing sharded directory structure |
 | 2     | 2A  | `./test_tree` output showing all tests passing                  |
+| 2     | 2B  | `xxd` of a raw tree object (first 20 lines)                    |
+| 3     | 3A  | `pes init` → `pes add` → `pes status` sequence                 |
+| 3     | 3B  | `cat .pes/index` showing the text-format index                  |
+| 4     | 4A  | `pes log` output with three commits                            |
+| 4     | 4B  | `find .pes -type f \| sort` showing object growth              |
+| 4     | 4C  | `cat .pes/refs/heads/main` and `cat .pes/HEAD`                 |
+| Final | --  | Full integration test (`make test-integration`)                 |
+
+### Code Files Required (5 files)
+
+| File           | Description                              |
+| -------------- | ---------------------------------------- |
+| `object.c`     | Object store implementation              |
+| `tree.c`       | Tree serialization and construction      |
+| `index.c`      | Staging area implementation              |
+| `commit.c`     | Commit creation and history walking      |
