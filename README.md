@@ -578,3 +578,21 @@ The following questions cover filesystem concepts beyond the implementation scop
 | `tree.c`       | Tree serialization and construction      |
 | `index.c`      | Staging area implementation              |
 | `commit.c`     | Commit creation and history walking      |
+
+### Analysis Questions (written answers)
+
+| Section                   | Questions        |
+| ------------------------- | ---------------- |
+| Branching (analysis-only) | Q5.1, Q5.2, Q5.3 |
+| GC (analysis-only)        | Q6.1, Q6.2       |
+
+-----------
+
+## Submission Requirements
+
+**1. GitHub Repository**
+* You must submit the link to your GitHub repository via the official submission link (which will be shared by your respective faculty).
+* The repository must strictly maintain the directory structure you built throughout this lab.
+* Ensure your github repository is made `public`
+
+**2. Lab Report**
